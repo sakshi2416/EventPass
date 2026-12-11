@@ -35,7 +35,7 @@ A full-stack Event Ticket Booking System built with **Node.js**, **Express**, **
 | Backend Runtime & Framework | Node.js 22 (ESM), Express 5 |
 | Database | SQLite via `sql.js` (persisted to disk) |
 | Auth & Security | `bcryptjs`, `jsonwebtoken`, `dotenv`, `cors` |
-| Frontend | React 19, React Router 7, Vite 6, custom responsive CSS |
+| Frontend | React 19, React Router 7, Vite 6, Tailwind CSS v4, custom CSS3 |
 | Testing | Vitest, Supertest, React Testing Library, jsdom |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
 
@@ -147,7 +147,7 @@ ADMIN_EMAIL=admin@eventbook.local
 ADMIN_PASSWORD=ChangeMeAdmin123!
 ```
 
-> **Important:** `JWT_SECRET` has no hardcoded fallback in source code. The server will refuse to start unless `JWT_SECRET` is configured.
+> **Important:** `JWT_SECRET` has no hardcoded fallback in source code. In `NODE_ENV=production`, the backend also enforces a non-placeholder `JWT_SECRET` of at least 32 characters and an explicit non-wildcard `CORS_ORIGIN` (no `*`).
 
 For production frontend builds when the API is hosted on a separate origin, configure `frontend/.env` from `frontend/.env.example`:
 ```env
@@ -194,6 +194,14 @@ npm test
 cd frontend
 npm test
 ```
+
+---
+
+## Test Results
+
+- **Backend (`cd backend && npm test`):** **6 test files passed, 42 tests passed, 0 failed** (`auth.test.js` 16, `bookings.test.js` 11, `events.test.js` 10, `env.test.js` 3, `persistence.test.js` 1, `smoke.test.js` 1).
+- **Frontend (`cd frontend && npm test`):** **1 test file passed, 6 tests passed, 0 failed** (`App.test.jsx` using mocked `fetch` responses).
+- **Production Frontend Build (`cd frontend && npm run build`):** Builds cleanly into `frontend/dist/`.
 
 ---
 
@@ -258,8 +266,9 @@ See [docs/API.md](docs/API.md) for complete request/response examples and status
 
 ---
 
-## Known Limitations
+## Known Limitations & Security Notes
 
+- **No authentication rate limiting:** `POST /api/auth/login` and `POST /api/auth/register` do not currently include rate-limiting middleware (such as `express-rate-limit`) to throttle brute-force attempts. Add rate limiting before public production exposure.
 - **Single-process SQLite file writes (`sql.js`):** Because `sql.js` exports the whole database buffer to disk on `save()`, it is well-suited for small-to-medium single-instance deployments rather than multi-instance horizontal scaling (for multi-server scaling, migrate the service layer to PostgreSQL).
 - **Frontend tests mock network calls:** `frontend/tests/App.test.jsx` uses mocked `fetch` responses for fast isolated component testing; live full-stack behavior is verified separately via Supertest backend tests and live browser runs.
 - **No payment gateway or email delivery:** Ticket booking records prices and totals immediately as `CONFIRMED` without third-party Stripe/email integration.

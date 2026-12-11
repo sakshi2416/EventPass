@@ -26,6 +26,7 @@ This application is separated into a **Node.js + Express (`sql.js`) backend** an
    ```bash
    npm start
    ```
+   > **Security checks enforced at startup:** In `NODE_ENV=production`, the backend refuses to start if `JWT_SECRET` is missing, uses a placeholder value, or is shorter than 32 characters, or if `CORS_ORIGIN` is missing or `*`. Note that authentication endpoints (`/api/auth/login`, `/api/auth/register`) do not include built-in rate limiting; configure rate limiting at your reverse proxy or via `express-rate-limit` before public launch.
 5. Verify health check:
    ```text
    GET https://your-backend-domain.com/api/health
