@@ -1,11 +1,15 @@
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { getJwtExpiresIn, getJwtSecret } from '../config/env.js';
+import { queryOne } from '../utils/dbHelpers.js';
 
-export async function registerUser(req, res) {
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export async function registerUser(req, res, next) {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password } = req.body || {};
 
-        // Validate required fields
-        if (!name || !email || !password) {
+        if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
             return res.status(400).json({
                 message: 'Name, email and password are required'
             });
@@ -14,65 +18,109 @@ export async function registerUser(req, res) {
         const cleanName = name.trim();
         const cleanEmail = email.trim().toLowerCase();
 
-        if (!cleanName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        if (!cleanName || !EMAIL_REGEX.test(cleanEmail)) {
             return res.status(400).json({
                 message: 'Please provide a valid name and email'
             });
         }
 
-        if (typeof password !== 'string' || password.length < 8) {
+        if (password.length < 8) {
             return res.status(400).json({
                 message: 'Password must be at least 8 characters long'
             });
         }
 
-        // Check whether email already exists
-        const statement = req.db.raw.prepare(
-            'SELECT id FROM users WHERE email = ?'
+        const existingUser = queryOne(
+            req.db,
+            'SELECT id FROM users WHERE email = ?',
+            [cleanEmail]
         );
 
-        statement.bind([cleanEmail]);
-        const emailExists = statement.step();
-        statement.free();
-
-        if (emailExists) {
+        if (existingUser) {
             return res.status(409).json({
                 message: 'Email already registered'
             });
         }
 
-        // Hash password before saving
         const passwordHash = await bcrypt.hash(password, 10);
 
         req.db.raw.run(
-            `INSERT INTO users (name, email, password_hash)
-       VALUES (?, ?, ?)`,
+            `INSERT INTO users (name, email, password_hash, role)
+             VALUES (?, ?, ?, 'user')`,
             [cleanName, cleanEmail, passwordHash]
         );
 
         req.db.save();
 
-        const result = req.db.raw.exec(
+        const user = queryOne(
+            req.db,
             'SELECT id, name, email, role FROM users WHERE email = ?',
             [cleanEmail]
         );
 
-        const user = result[0].values[0];
-
         return res.status(201).json({
             message: 'User registered successfully',
+            user
+        });
+    } catch (error) {
+        return next(error);
+    }
+}
+
+export async function loginUser(req, res, next) {
+    try {
+        const { email, password } = req.body || {};
+
+        if (typeof email !== 'string' || typeof password !== 'string' || !email.trim() || !password) {
+            return res.status(400).json({
+                message: 'Email and password are required'
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+
+        const user = queryOne(
+            req.db,
+            'SELECT id, name, email, role, password_hash FROM users WHERE email = ?',
+            [cleanEmail]
+        );
+
+        if (!user) {
+            return res.status(401).json({
+                message: 'Invalid email or password'
+            });
+        }
+
+        const passwordMatches = await bcrypt.compare(password, user.password_hash);
+        if (!passwordMatches) {
+            return res.status(401).json({
+                message: 'Invalid email or password'
+            });
+        }
+
+        const token = jwt.sign(
+            { sub: user.id, role: user.role },
+            getJwtSecret(),
+            { expiresIn: getJwtExpiresIn() }
+        );
+
+        return res.status(200).json({
+            message: 'Login successful',
+            token,
             user: {
-                id: user[0],
-                name: user[1],
-                email: user[2],
-                role: user[3]
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                role: user.role
             }
         });
     } catch (error) {
-        console.error('Registration error:', error);
-
-        return res.status(500).json({
-            message: 'Internal server error'
-        });
+        return next(error);
     }
+}
+
+export function getCurrentUser(req, res) {
+    return res.status(200).json({
+        user: req.user
+    });
 }

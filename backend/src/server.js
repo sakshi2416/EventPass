@@ -1,11 +1,27 @@
-
 import 'dotenv/config';
 import { createApp } from './app.js';
 import { createDatabase } from './config/database.js';
+import { getJwtSecret } from './config/env.js';
+import { ensureAdminUser } from './services/adminSeed.service.js';
+
+// Fail fast if JWT_SECRET is not configured
+getJwtSecret();
 
 const db = await createDatabase(
     process.env.DATABASE_PATH || './database.sqlite'
 );
+
+if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+    const seedResult = await ensureAdminUser(db, {
+        name: process.env.ADMIN_NAME || 'System Admin',
+        email: process.env.ADMIN_EMAIL,
+        password: process.env.ADMIN_PASSWORD
+    });
+
+    if (seedResult.created) {
+        console.log(`Initial admin account created for ${seedResult.user.email}`);
+    }
+}
 
 const app = createApp(db);
 
