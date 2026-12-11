@@ -10,8 +10,8 @@ export default function ConfirmDialog({
     if (!open) return null;
 
     return (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-            <div className="modal-card modal-card-sm">
+        <div className="modal-backdrop backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+            <div className="modal-card modal-card-sm rounded-2xl bg-white p-6 shadow-xl">
                 <h2 id="confirm-title">{title}</h2>
                 <p className="confirm-message">{message}</p>
                 <div className="modal-actions">

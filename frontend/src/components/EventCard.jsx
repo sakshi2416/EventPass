@@ -21,7 +21,7 @@ export default function EventCard({ event, onBook }) {
     else if (isSoldOut) buttonLabel = 'Sold Out';
 
     return (
-        <article className={`event-card ${isDisabled ? 'event-card-muted' : ''}`}>
+        <article className={`event-card rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition ${isDisabled ? 'event-card-muted' : ''}`}>
             <div className="event-card-top">
                 <span className="badge badge-category">{event.category}</span>
                 <span className="event-code">{event.event_code}</span>

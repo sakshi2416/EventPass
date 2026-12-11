@@ -88,8 +88,8 @@ export default function HomePage() {
     }
 
     return (
-        <div className="stack-lg">
-            <section className="hero">
+        <div className="stack-lg space-y-6">
+            <section className="hero rounded-2xl shadow-lg">
                 <div className="hero-content">
                     <span className="hero-pill">Live Concerts · Tech Summits · Comedy · Theater</span>
                     <h1>Book unforgettable live events in seconds.</h1>

@@ -36,8 +36,8 @@ export default function BookModal({ event, user, onClose, onConfirm }) {
     }
 
     return (
-        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
-            <div className="modal-card">
+        <div className="modal-backdrop backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+            <div className="modal-card rounded-2xl bg-white p-6 shadow-xl">
                 <div className="modal-header">
                     <h2 id="book-modal-title">Book Tickets</h2>
                     <button type="button" className="icon-btn" aria-label="Close modal" onClick={onClose}>

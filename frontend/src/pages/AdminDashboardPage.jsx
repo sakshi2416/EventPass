@@ -63,6 +63,9 @@ export default function AdminDashboardPage() {
         });
         setError('');
         setNotice('');
+        if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
     }
 
     function cancelEdit() {
@@ -147,11 +150,11 @@ export default function AdminDashboardPage() {
     const upcomingCount = events.filter((ev) => new Date(ev.event_date).getTime() > Date.now()).length;
 
     return (
-        <div className="stack-lg">
+        <div className="stack-lg space-y-6">
             <div className="section-header">
                 <div>
-                    <h1>Admin Dashboard</h1>
-                    <p className="muted">Create events, adjust capacity, and manage your catalog.</p>
+                    <h1 className="text-2xl font-bold text-slate-900">Admin Dashboard</h1>
+                    <p className="muted text-slate-600">Create events, adjust capacity, and manage your catalog.</p>
                 </div>
             </div>
 

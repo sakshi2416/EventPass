@@ -56,8 +56,8 @@ export default function MyBookingsPage() {
     }
 
     return (
-        <div className="stack-lg">
-            <div className="panel">
+        <div className="stack-lg space-y-6">
+            <div className="panel rounded-2xl bg-white p-6 shadow-xs">
                 <div className="section-header">
                     <div>
                         <h1>My Bookings</h1>

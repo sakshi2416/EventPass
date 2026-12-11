@@ -268,4 +268,70 @@ describe('EventPass Frontend User Interactions', () => {
 
         expect(await screen.findByText(/access denied/i)).toBeInTheDocument();
     });
+
+    it('lets admins add seats, edit an event, and delete an event with confirmation', async () => {
+        const user = userEvent.setup();
+        localStorage.setItem('token', 'admin-jwt');
+
+        let eventRecord = {
+            id: 42,
+            event_code: 'AUD-42',
+            name: 'Audit Concert',
+            venue: 'Old Hall',
+            category: 'Music',
+            event_date: futureDate,
+            price: 50,
+            available_seats: 20
+        };
+
+        mockFetchRoutes({
+            'GET /api/auth/me': () => ({
+                status: 200,
+                data: { user: { id: 1, name: 'Admin', email: 'admin@example.com', role: 'admin' } }
+            }),
+            'GET /api/events': () => ({ status: 200, data: { events: eventRecord ? [eventRecord] : [] } }),
+            'POST /api/events/42/add-seats': ({ body }) => {
+                eventRecord = { ...eventRecord, available_seats: eventRecord.available_seats + body.seats };
+                return { status: 200, data: { message: 'Seats added successfully', event: eventRecord } };
+            },
+            'PUT /api/events/42': ({ body }) => {
+                eventRecord = { ...eventRecord, ...body };
+                return { status: 200, data: { message: 'Event updated successfully', event: eventRecord } };
+            },
+            'DELETE /api/events/42': () => {
+                eventRecord = null;
+                return { status: 200, data: { message: 'Event deleted successfully' } };
+            }
+        });
+
+        render(
+            <MemoryRouter initialEntries={['/admin']}>
+                <App />
+            </MemoryRouter>
+        );
+
+        expect(await screen.findByText('Audit Concert')).toBeInTheDocument();
+
+        // Add 10 seats
+        await user.type(screen.getByLabelText(/add seats for audit concert/i), '10');
+        await user.click(screen.getByRole('button', { name: /^add$/i }));
+        expect(await screen.findByText(/added 10 seat\(s\)/i)).toBeInTheDocument();
+        expect(within(screen.getByRole('table')).getByText('30')).toBeInTheDocument();
+
+        // Edit event
+        await user.click(screen.getByRole('button', { name: /^edit$/i }));
+        const venueInput = screen.getByLabelText(/^venue$/i);
+        await user.clear(venueInput);
+        await user.type(venueInput, 'New Grand Hall');
+        await user.click(screen.getByRole('button', { name: /save changes/i }));
+        expect(await screen.findByText(/updated event "audit concert"/i)).toBeInTheDocument();
+        expect(screen.getByText(/new grand hall/i)).toBeInTheDocument();
+
+        // Delete event with confirmation
+        await user.click(screen.getByRole('button', { name: /^delete$/i }));
+        expect(await screen.findByText(/permanently delete "audit concert"/i)).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: /yes, delete event/i }));
+        expect(await screen.findByText(/deleted event "audit concert"/i)).toBeInTheDocument();
+        expect(screen.queryByText('Audit Concert')).not.toBeInTheDocument();
+    });
 });

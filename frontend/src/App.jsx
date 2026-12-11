@@ -33,9 +33,9 @@ function ProtectedRoute({ children, requireAdmin = false }) {
 export default function App() {
     return (
         <AuthProvider>
-            <div className="app-shell">
+            <div className="app-shell min-h-screen flex flex-col">
                 <Navbar />
-                <main className="container main-content">
+                <main className="container main-content max-w-6xl mx-auto px-5 flex-1">
                     <Routes>
                         <Route path="/" element={<HomePage />} />
                         <Route path="/events" element={<HomePage />} />

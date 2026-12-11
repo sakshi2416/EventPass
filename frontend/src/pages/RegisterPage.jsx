@@ -43,8 +43,8 @@ export default function RegisterPage() {
     }
 
     return (
-        <div className="auth-container">
-            <div className="panel auth-card">
+        <div className="auth-container py-8">
+            <div className="panel auth-card rounded-2xl bg-white p-6 shadow-sm">
                 <h1>Create an Account</h1>
                 <p className="muted">Join EventPass to book tickets and manage your reservations.</p>
 

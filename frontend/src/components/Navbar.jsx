@@ -16,8 +16,8 @@ export default function Navbar() {
     const closeMenu = () => setMenuOpen(false);
 
     return (
-        <header className="navbar">
-            <div className="container navbar-inner">
+        <header className="navbar shadow-xs">
+            <div className="container navbar-inner max-w-6xl mx-auto px-5">
                 <Link to="/" className="brand" onClick={closeMenu}>
                     <span className="brand-icon" aria-hidden="true">EP</span>
                     <span>EventPass</span>
