@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Database files
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Test coverage
+coverage/
+
+# Build and cache outputs
+dist/
+build/
+.vite/
+
+# Logs
+*.log
+npm-debug.log*
