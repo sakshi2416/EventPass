@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import { createAuthRoutes } from './routes/auth.routes.js';
 import { createEventRoutes } from './routes/event.routes.js';
+import { createBookingRoutes } from './routes/booking.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 
 export function createApp(db) {
@@ -20,6 +21,7 @@ export function createApp(db) {
 
     app.use('/api/auth', createAuthRoutes(db));
     app.use('/api/events', createEventRoutes(db));
+    app.use('/api/bookings', createBookingRoutes(db));
 
     app.use(notFoundHandler);
     app.use(errorHandler);

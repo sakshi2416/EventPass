@@ -8,6 +8,7 @@ import {
     searchEventsHandler,
     updateEventHandler
 } from '../controllers/event.controller.js';
+import { bookTicketsHandler } from '../controllers/booking.controller.js';
 import { authenticate, requireAdmin } from '../middleware/auth.middleware.js';
 
 export function createEventRoutes(db) {
@@ -22,6 +23,9 @@ export function createEventRoutes(db) {
     router.get('/', attachDb, getEventsHandler);
     router.get('/search', attachDb, searchEventsHandler);
     router.get('/:id', attachDb, getEventByIdHandler);
+
+    // Authenticated user booking
+    router.post('/:id/book', authenticate(db), bookTicketsHandler);
 
     // Admin event management
     router.post('/', authenticate(db), requireAdmin, createEventHandler);
