@@ -1,11 +1,15 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
 import { createDatabase } from './config/database.js';
-import { getJwtSecret } from './config/env.js';
+import { getJwtSecret, validateProductionConfig } from './config/env.js';
 import { ensureAdminUser } from './services/adminSeed.service.js';
 
-// Fail fast if JWT_SECRET is not configured
-getJwtSecret();
+// Fail fast if required security configuration is missing or weak
+if (process.env.NODE_ENV === 'production') {
+    validateProductionConfig();
+} else {
+    getJwtSecret();
+}
 
 const db = await createDatabase(
     process.env.DATABASE_PATH || './database.sqlite'
